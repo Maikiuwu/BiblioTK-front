@@ -4,7 +4,12 @@ import { ArrowUpRight } from "@phosphor-icons/react/ArrowUpRight";
 import { Books } from "@phosphor-icons/react/Books";
 import { UserCircle } from "@phosphor-icons/react/UserCircle";
 import { Button, buttonClasses } from "bibliotk-ui";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import {
+	obtenerUrlMovil,
+	qrMovilUrl,
+} from "../../service/NotificacionesService.js";
 import PublicFooter from "../components/PublicFooter.jsx";
 import PublicNav from "../components/PublicNav.jsx";
 
@@ -107,6 +112,63 @@ function CatalogoBanner() {
 	);
 }
 
+// QR "Notificaciones": abre en el celular la app de perfiles de demostración. Si el servicio de
+// notificaciones no responde, la tarjeta no aparece
+function NotificacionesBanner() {
+	const [urlMovil, setUrlMovil] = useState(null);
+
+	useEffect(() => {
+		let activo = true;
+
+		obtenerUrlMovil().then(
+			(url) => {
+				if (activo) setUrlMovil(url);
+			},
+			() => undefined,
+		);
+
+		return () => {
+			activo = false;
+		};
+	}, []);
+
+	if (!urlMovil) return null;
+
+	return (
+		<section className="grain relative mx-3 mt-3 grid items-center gap-8 overflow-hidden rounded-[28px] bg-pine-900 p-7 text-sand-50 motion-safe:animate-rise md:mx-0 md:grid-cols-[1fr_auto] md:p-10">
+			<div>
+				<p className="text-sm font-semibold text-honey-300">Notificaciones</p>
+				<h2 className="mt-2 font-display text-2xl font-extrabold tracking-[-0.03em] md:text-3xl">
+					Mira la biblioteca en vivo desde tu celular
+				</h2>
+				<p className="mt-3 max-w-md text-sm leading-relaxed text-pine-200">
+					Escanea el código, elige un perfil (superadministrador, bibliotecario
+					o lector) y te llegará al instante lo que pase mientras usas BiblioTK
+					en el computador.
+				</p>
+				<p className="mt-4 max-w-md text-xs leading-relaxed text-pine-300">
+					¿Sin cámara? Abre{" "}
+					<span className="font-semibold break-all text-sand-50">{urlMovil}</span>{" "}
+					en el navegador del celular. Los dos deben estar en la misma red
+					Wi-Fi.
+				</p>
+			</div>
+			<figure className="justify-self-center rounded-[24px] bg-sand-50 p-3 text-pine-900 shadow-[0_18px_40px_-24px_rgb(0_0_0/0.6)]">
+				<img
+					src={qrMovilUrl}
+					alt="Código QR para abrir las notificaciones en el celular"
+					width="176"
+					height="176"
+					className="size-44"
+				/>
+				<figcaption className="mt-2 text-center text-xs font-bold tracking-wide uppercase">
+					Notificaciones
+				</figcaption>
+			</figure>
+		</section>
+	);
+}
+
 function Landing() {
 	return (
 		<div className="min-h-dvh bg-sand-100">
@@ -122,6 +184,7 @@ function Landing() {
 					))}
 				</section>
 				<CatalogoBanner />
+				<NotificacionesBanner />
 			</main>
 			<PublicFooter />
 		</div>

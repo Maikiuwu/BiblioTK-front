@@ -31,7 +31,12 @@ src/
     LoginService.js     # loginUser, getCurrentSession, logoutUser → :3001
     RegisterService.js  # registerUser → :3000
     CatalogoService.js  # listCatalogo → :3003 (MaterialesBiblioTK, lectura pública)
+    NotificacionesService.js  # qrMovilUrl, obtenerUrlMovil → :3006 (NotificacionesBiblioTK)
 ```
+
+## QR "Notificaciones" (`Landing.jsx`)
+
+`NotificacionesBanner` muestra el QR que genera `NotificacionesBiblioTK` (`GET /NotificacionesBiblioTK/movil/qr.svg`) y la misma dirección en texto (`GET /movil`) para abrir la app del celular `BiblioTK-notificaciones` (puerto 5177, con la IP del computador en la red local). Si el servicio no responde, la tarjeta no aparece. `VITE_NOTIFICACIONES_URL`: por defecto `http://localhost:3006`; vacía = mismo origen (detrás del gateway).
 
 ## Redirección entre apps (`App.jsx`)
 
