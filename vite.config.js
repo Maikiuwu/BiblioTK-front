@@ -8,6 +8,8 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '')
 
   return {
+    // Detrás del gateway la app vive en una subruta (VITE_BASE=/); en desarrollo, en la raíz
+    base: env.VITE_BASE || '/',
     plugins: [
       react(),
       babel({ presets: [reactCompilerPreset()] }),
