@@ -16,7 +16,7 @@ src/
   main.jsx
   app/
     pages/
-      App.jsx        # Rutas ("/", "/catalogo", "/login", "/register"), redirect por rol tras loguearse
+      App.jsx        # Rutas ("/", "/catalogo", "/login", "/register"), redirect a la app de la cuenta tras loguearse
       Landing.jsx     # "/" — hero y CTAs a login/registro/catálogo
       Catalogo.jsx    # "/catalogo" — lista pública de materiales, o "en construcción" si no hay datos
       Login.jsx
@@ -35,20 +35,13 @@ src/
 
 ## Redirección entre apps (`App.jsx`)
 
-Cada rol vive en una app/puerto separado. `ROLE_HOME` mapea `rol` → `{ path, url }` (con fallback `http://localhost:PUERTO` si no hay `.env`):
+Cada rol vive en una app/puerto separado (`usuario` → BiblioTK-front-user, 5173; `admin` → BiblioTK-front-admin, 5174; `superadmin` → BiblioTK-front-superadmin, 5175), pero **este front no conoce el rol**: el mapa rol → app vive en `InicioSesionBiblioTK/src/config/apps.js` (variables `APP_*_URL` de su `.env`).
 
-| Rol | App | Puerto |
-|---|---|---|
-| `usuario` | BiblioTK-front-user | 5173 |
-| `admin` | BiblioTK-front-admin | 5174 |
-| `superadmin` | BiblioTK-front-superadmin | 5175 |
-| `catalogo` | (futuro, servicio propio) | 5146 |
-
-Tras un login exitoso, `handleLoginSuccess(rol)` usa el rol que ya devuelve `POST /Login` (`{ user: { email, rol } }`) y hace `window.location.assign(...)` a la app correspondiente; solo si no viene consulta `GET /Sesion`. Devuelve `true` cuando ya está redirigiendo: `Login` y `Register` dejan el botón en "cargando" hasta que cambie la página. (`InicioSesionBiblioTK` también deja la cookie `bibliotk_rol`, no httpOnly, que hoy este front no lee.) La sesión real la valida cada backend contra la cookie `token_acceso` (httpOnly).
+Tras un login exitoso, `handleLoginSuccess(destino)` usa el `destino` que devuelve `POST /Login` (`{ message, destino }`) y hace `window.location.assign(destino)`; solo si no viene lo pide a `GET /Sesion` (sin caché). Devuelve `true` cuando ya está redirigiendo: `Login` y `Register` dejan el botón en "cargando" hasta que cambie la página. La sesión real la valida cada backend contra la cookie `token_acceso` (httpOnly y opaca: no lleva ni el correo ni el rol).
 
 ### Mensajes tras un redirect entre apps (`?motivo=`)
 
-Las otras 3 apps no pueden pasar estado de React cuando redirigen acá con `window.location.assign` (sesión vencida, rol sin permiso, cuenta borrada): en vez de eso agregan `?motivo=X` a la URL de destino (`/login?motivo=sesion_expirada`, por ejemplo). `AppContent` lee `useSearchParams()` una vez al montar y usa `MOTIVO_MENSAJES` para mostrar el mensaje correspondiente en `Login` (`sessionMessage`). Motivos usados hoy: `sesion_expirada`, `sin_permiso`, `cuenta_eliminada`.
+Las otras 3 apps no pueden pasar estado de React cuando redirigen acá con `window.location.replace` (sesión vencida, cuenta de otra app, cuenta borrada): en vez de eso agregan `?motivo=X` a la URL de destino (`/login?motivo=sesion_expirada`, por ejemplo). `AppContent` lee `useSearchParams()` una vez al montar y usa `MOTIVO_MENSAJES` para mostrar el mensaje correspondiente en `Login` (`sessionMessage`). Motivos usados hoy: `sesion_expirada`, `sin_permiso`, `cuenta_eliminada`.
 
 ## Catálogo (`Catalogo.jsx`)
 

@@ -19,42 +19,6 @@ const cargarRegister = () => import("./Register.jsx");
 const Catalogo = lazy(cargarCatalogo);
 const Register = lazy(cargarRegister);
 
-const ROLE_HOME = {
-	usuario: {
-		path: "/HomeUser",
-		url: import.meta.env.VITE_USER_APP_URL ?? "http://localhost:5173",
-	},
-	admin: {
-		path: "/HomeAdmin",
-		url: import.meta.env.VITE_ADMIN_APP_URL ?? "http://localhost:5174",
-	},
-	superadmin: {
-		path: "/HomeSuperAdmin",
-		url: import.meta.env.VITE_SUPERADMIN_APP_URL ?? "http://localhost:5175",
-	},
-	catalogo: {
-		path: "/HomeCatalogo",
-		url: import.meta.env.VITE_CATALOGO_APP_URL ?? "http://localhost:5146",
-	},
-};
-
-function getRoleHomeUrl(role) {
-	const normalizedRole = String(role ?? "")
-		.trim()
-		.toLowerCase()
-		.replace(/\s+/g, "");
-	const destination = ROLE_HOME[normalizedRole];
-
-	if (!destination) {
-		return "/";
-	}
-
-	return new URL(
-		destination.path,
-		destination.url || window.location.origin,
-	).toString();
-}
-
 // Motivo con el que otra app redirige acá tras un window.location.assign
 // (no se puede pasar estado de React entre apps distintas, solo la URL)
 const MOTIVO_MENSAJES = {
@@ -85,15 +49,16 @@ function AppContent() {
 		}
 	}, []);
 
-	// Devuelve true si ya se está yendo a la app del rol: el botón sigue cargando hasta que cambie la página
-	async function handleLoginSuccess(rolLogin) {
+	// Devuelve true si ya se está yendo a la app de la cuenta: el botón sigue cargando hasta que cambie la página
+	async function handleLoginSuccess(destinoLogin) {
 		try {
-			// El login ya devuelve el rol; /Sesion queda solo de respaldo por si no viene
-			const rol = rolLogin ?? (await getCurrentSession())?.user?.rol;
+			// El servidor decide a qué app va cada cuenta y solo devuelve esa URL: el rol no llega al front.
+			// /Sesion queda de respaldo por si el login no la trae
+			const destino = destinoLogin ?? (await getCurrentSession())?.destino;
 
-			if (!rol) throw new Error("Sesión sin rol");
+			if (!destino) throw new Error("Sesión sin destino");
 
-			window.location.assign(getRoleHomeUrl(rol));
+			window.location.assign(destino);
 			return true;
 		} catch {
 			setSessionMessage("No se pudo validar la sesión. Intenta nuevamente.");

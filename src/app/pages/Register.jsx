@@ -105,9 +105,9 @@ function Register({ onBack, onLogin }) {
 				password: formData.contrasena,
 				rememberMe: false,
 			});
-			const { user } = await loginUser(loginData);
-			// Si ya se va a la app del rol, el botón sigue en "Ingresando..." hasta que cambie la página
-			if (await onLogin(user?.rol)) return;
+			const { destino } = await loginUser(loginData);
+			// Si ya se va a la app de la cuenta, el botón sigue en "Ingresando..." hasta que cambie la página
+			if (await onLogin(destino)) return;
 		} catch {
 			// Si el auto-login falla por alguna razón, no dejamos al usuario
 			// atrapado: lo mandamos al login manual para que lo intente de nuevo.

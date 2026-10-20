@@ -36,9 +36,9 @@ function Login({ onLogin, onRegister, sessionMessage }) {
 
 		try {
 			const loginData = createLoginUserDto({ email, password, rememberMe });
-			const { user } = await loginUser(loginData);
-			// Si ya se va a la app del rol, el botón sigue en "Verificando..." hasta que cambie la página
-			if (await onLogin(user?.rol)) return;
+			const { destino } = await loginUser(loginData);
+			// Si ya se va a la app de la cuenta, el botón sigue en "Verificando..." hasta que cambie la página
+			if (await onLogin(destino)) return;
 		} catch (loginError) {
 			setError(loginError.message);
 		}

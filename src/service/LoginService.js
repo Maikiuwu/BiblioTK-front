@@ -33,8 +33,10 @@ export async function getCurrentSession() {
 	let response;
 
 	try {
+		// Sin caché: el navegador podía devolver la respuesta de una sesión ya cerrada
 		response = await fetch(sessionUrl, {
 			credentials: "include",
+			cache: "no-store",
 		});
 	} catch {
 		throw new Error("No se pudo conectar con el servicio de autenticación.");
